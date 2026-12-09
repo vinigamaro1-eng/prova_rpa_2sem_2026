@@ -1,4 +1,6 @@
 import os
+from dotenv import load_dotenv
+load_dotenv()
 
 BOT_NAME = os.getenv("BOT_NAME", "FINANCEROBO")
 print(BOT_NAME, type(BOT_NAME))
