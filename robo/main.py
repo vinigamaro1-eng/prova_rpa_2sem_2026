@@ -1,4 +1,5 @@
 import sys
+from config import settings
 
 if len(sys.argv) > 1:
     comando = sys.argv[1]
@@ -6,6 +7,23 @@ else:
     comando = ""
 
 if comando == "config":
-    print("Configurando o robo...")
+    configs = {
+    "BOT_NAME": settings.BOT_NAME,
+    "MAX_RETRIES": settings.MAX_RETRIES,
+    "TIMEOUT_SEGUNDOS": settings.TIMEOUT_SEGUNDOS,
+    "LIMITE_ALCADA": settings.LIMITE_ALCADA,
+    "LIMITE_MARKETING": settings.LIMITE_MARKETING,
+    "MODO_PRODUCAO": settings.MODO_PRODUCAO,
+    "PORTAL_USUARIO": settings.PORTAL_USUARIO,
+    "PORTAL_SENHA": settings.PORTAL_SENHA,
+    "ERP_TOKEN": settings.ERP_TOKEN,
+    }
+    segredos = ["PORTAL_USUARIO", "PORTAL_SENHA", "ERP_TOKEN"]
+
+    for nome, valor in configs.items():
+        tipo = type(valor)
+        if nome in segredos:
+            valor = "****"
+        print(nome, valor, tipo)
 else:
     print("Comando desconhecido")
