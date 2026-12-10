@@ -19,3 +19,12 @@ print(LIMITE_MARKETING, type(LIMITE_MARKETING))
 
 MODO_PRODUCAO = os.getenv("MODO_PRODUCAO", "False").lower() == "true"
 print(MODO_PRODUCAO, type(MODO_PRODUCAO))
+
+PORTAL_USUARIO = os.getenv("PORTAL_USUARIO", "")
+print(PORTAL_USUARIO, type(PORTAL_USUARIO))
+
+PORTAL_SENHA = os.getenv("PORTAL_SENHA", "")
+print(PORTAL_SENHA, type(PORTAL_SENHA))
+
+ERP_TOKEN = os.getenv("ERP_TOKEN", "")  
+print(ERP_TOKEN, type(ERP_TOKEN))
