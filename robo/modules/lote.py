@@ -5,7 +5,20 @@ def ler_lote(caminho: str) -> list[dict]:
         leitor = csv.DictReader(arquivo, delimiter=";")
         return list(leitor)
 
+def normalizar_valor(texto: str) -> float | None:
+    texto = texto.strip()
+    texto = texto.replace("R$", "")
+    texto = texto.strip()
+    if "," in texto:
+        texto = texto.replace(".", "")   # 1º: some o ponto de milhar
+        texto = texto.replace(",", ".")  # 2º: a vírgula vira ponto decimal
+    if not texto:
+        return None
+    try:
+        return float(texto)
+    except ValueError:
+        return None   
+
 if __name__ == "__main__":
-    linhas = ler_lote("../dados/lotes/lote_01.csv")
-    print(len(linhas))
-    print(linhas[0])
+    for t in ["1.250,00", "R$ 12.500,00", "830.40", "450,9", "", "abc"]:
+        print(repr(t), "->", normalizar_valor(t))
