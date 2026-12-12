@@ -122,25 +122,17 @@ def processar_lote(nome: str, linhas: list[dict],
         })
     return resultado
 
+def gravar_resultado(linhas: list[dict], caminho: str) -> None:
+    colunas = ["lote", "id_pagamento", "cnpj", "valor", "vencimento", "status"]
+    with open(caminho, "w", encoding="utf-8", newline="") as arquivo:
+        escritor = csv.DictWriter(arquivo, fieldnames=colunas)
+        escritor.writeheader()
+        escritor.writerows(linhas)
+
 if __name__ == "__main__":
-    for t in ["1.250,00", "R$ 12.500,00", "830.40", "450,9", "", "abc"]:
-        print(repr(t), "->", normalizar_valor(t))
-    for d in ["05/12/2026", "2026-12-06", " 07/12/2026 ", "31/02/2026", "", "abc"]:
-        print(repr(d), "->", normalizar_data(d))
-    for c in ["11.222.333/0001-81", "22333444000181", " 44.555.666/0001-81 ", "123", "", "abc"]:
-        print(repr(c), "->", validar_cnpj(c))
-    for c in ["11.222.333/0001-81", "22333444000181", "11222333000182", "123", "", "abc"]:
-        print(repr(c), "->", validar_cnpj(c))
-    print(decidir_status(500.0, True, None, 10000.0, 5000.0))
-    print(decidir_status(None, True, None, 10000.0, 5000.0))
-    print(decidir_status(500.0, False, None, 10000.0, 5000.0))
-    print(decidir_status(20000.0, True, None, 10000.0, 5000.0))
-    print(decidir_status(6000.0, True, "Marketing", 10000.0, 5000.0))
-    print(decidir_status(20000.0, True, None, 30000.0, 5000.0))
+    todas = []
     for nome in ["lote_01", "lote_02", "lote_03"]:
         linhas = ler_lote(f"../dados/lotes/{nome}.csv")
-        for r in processar_lote(nome, linhas, 10000.0, 5000.0):
-                        print(r)
-    print(formatar_cnpj("11222333000181"))
-    print(so_digitos("11.222.333/0001-81"))
-    
+        todas = todas + processar_lote(nome, linhas, 10000.0, 5000.0)
+    gravar_resultado(todas, "saida/lote_resultado.csv")
+    print(len(todas), "linhas gravadas")
