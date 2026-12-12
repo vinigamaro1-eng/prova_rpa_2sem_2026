@@ -152,7 +152,11 @@ def executar_lote(limite_alcada: float, limite_marketing: float) -> int:
     todas = []
     categorias = carregar_categorias("../dados/fornecedores.xlsx")
     for nome in ["lote_01", "lote_02", "lote_03"]:
-        linhas = ler_lote(f"../dados/lotes/{nome}.csv")
+        try:
+            linhas = ler_lote(f"../dados/lotes/{nome}.csv")
+        except FileNotFoundError:
+            logger.error("Arquivo do %s nao encontrado", nome)
+            continue
         todas = todas + processar_lote(nome, linhas, categorias, limite_alcada, limite_marketing)
     gravar_resultado(todas, "saida/lote_resultado.csv")
     print(len(todas), "linhas gravadas")
