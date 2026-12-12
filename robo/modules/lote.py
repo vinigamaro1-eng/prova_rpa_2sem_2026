@@ -89,11 +89,37 @@ def processar_lote(nome: str, linhas: list[dict],
         valor = normalizar_valor(linha["valor"])
         cnpj_ok = validar_cnpj(linha["cnpj_fornecedor"])
         status = decidir_status(valor, cnpj_ok, None, limite_alcada, limite_marketing)
-        resultado.append({"lote": nome, "id_pagamento": linha["id_pagamento"], "status": status})
+        if status == "ERRO_CRITICO":
+            cnpj_saida = ""
+            valor_saida = ""
+            venc_saida = ""
+        elif status == "REJEITADO_CADASTRO":
+            cnpj_saida = linha["cnpj_fornecedor"].strip()
+            valor_saida = f"{valor:.2f}"
+            venc_saida = normalizar_data(linha["vencimento"]) or ""
+        else:
+            cnpj_saida = formatar_cnpj(so_digitos(linha["cnpj_fornecedor"]))
+            valor_saida = f"{valor:.2f}"
+            venc_saida = normalizar_data(linha["vencimento"]) or ""
+        resultado.append({
+            "lote": nome,
+            "id_pagamento": linha["id_pagamento"],
+            "cnpj": cnpj_saida,
+            "valor": valor_saida,
+            "vencimento": venc_saida,
+            "status": status,
+        })
         if status == "ERRO_CRITICO":
             break
     for linha in linhas[i + 1:]:
-        resultado.append({"lote": nome, "id_pagamento": linha["id_pagamento"], "status": "NAO_PROCESSADO"})
+        resultado.append({
+            "lote": nome,
+            "id_pagamento": linha["id_pagamento"],
+            "cnpj": "",
+            "valor": "",
+            "vencimento": "",
+            "status": "NAO_PROCESSADO",
+        })
     return resultado
 
 if __name__ == "__main__":
@@ -114,7 +140,7 @@ if __name__ == "__main__":
     for nome in ["lote_01", "lote_02", "lote_03"]:
         linhas = ler_lote(f"../dados/lotes/{nome}.csv")
         for r in processar_lote(nome, linhas, 10000.0, 5000.0):
-            print(r["lote"], r["id_pagamento"], r["status"])
+                        print(r)
     print(formatar_cnpj("11222333000181"))
     print(so_digitos("11.222.333/0001-81"))
     
