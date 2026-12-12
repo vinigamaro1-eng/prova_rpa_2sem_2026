@@ -29,6 +29,21 @@ def mostrar_config():
 def rodar_lote() -> int:
     return lote.executar_lote(settings.LIMITE_ALCADA, settings.LIMITE_MARKETING)
 
+def menu():
+    while True:
+        print()
+        print("1 - Exibir configuracao")
+        print("2 - Processar lotes")
+        print("0 - Sair")
+        opcao = input("Escolha: ")
+        if opcao == "1":
+            mostrar_config()
+        elif opcao == "2":
+            rodar_lote()
+        elif opcao == "0":
+            break
+        else:
+            print("Opcao invalida")
 
 if len(sys.argv) > 1:
     comando = sys.argv[1]
@@ -39,5 +54,7 @@ if comando == "config":
     mostrar_config()
 elif comando == "lote":
     sys.exit(rodar_lote())
+elif comando == "":
+    menu()
 else:
     print("Comando desconhecido")
