@@ -1,5 +1,6 @@
 import sys
 from config import settings
+from modules import lote
 
 if len(sys.argv) > 1:
     comando = sys.argv[1]
@@ -25,5 +26,6 @@ if comando == "config":
         if nome in segredos:
             valor = "****"
         print(nome, valor, tipo)
-else:
-    print("Comando desconhecido")
+elif comando == "lote":
+    codigo = lote.executar_lote(settings.LIMITE_ALCADA, settings.LIMITE_MARKETING)
+    sys.exit(codigo)

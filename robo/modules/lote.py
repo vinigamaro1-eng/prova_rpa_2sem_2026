@@ -129,10 +129,14 @@ def gravar_resultado(linhas: list[dict], caminho: str) -> None:
         escritor.writeheader()
         escritor.writerows(linhas)
 
-if __name__ == "__main__":
+def executar_lote(limite_alcada: float, limite_marketing: float) -> int:
     todas = []
     for nome in ["lote_01", "lote_02", "lote_03"]:
         linhas = ler_lote(f"../dados/lotes/{nome}.csv")
-        todas = todas + processar_lote(nome, linhas, 10000.0, 5000.0)
+        todas = todas + processar_lote(nome, linhas, limite_alcada, limite_marketing)
     gravar_resultado(todas, "saida/lote_resultado.csv")
     print(len(todas), "linhas gravadas")
+    return 0
+
+if __name__ == "__main__":
+    executar_lote(10000.0, 5000.0)
