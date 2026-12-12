@@ -1,6 +1,7 @@
 from modules.lote import validar_cnpj, normalizar_valor
 from modules.lote import validar_cnpj, normalizar_valor
 from modules.lote import decidir_status
+from modules.lote import processar_lote
 
 def test_cnpj_valido():
     assert validar_cnpj("11.222.333/0001-81") is True
@@ -31,3 +32,14 @@ def test_status_marketing_acima_do_limite():
 
 def test_status_aprovado():
     assert decidir_status(100.0, True, "Tecnologia", 10000.0, 5000.0) == "APROVADO"
+
+def test_erro_critico_interrompe_lote():
+    linhas = [
+        {"id_pagamento": "PG-1", "cnpj_fornecedor": "11.222.333/0001-81", "valor": "100,00", "vencimento": "05/12/2026"},
+        {"id_pagamento": "PG-2", "cnpj_fornecedor": "11.222.333/0001-81", "valor": "abc", "vencimento": "05/12/2026"},
+        {"id_pagamento": "PG-3", "cnpj_fornecedor": "11.222.333/0001-81", "valor": "100,00", "vencimento": "05/12/2026"},
+    ]
+    resultado = processar_lote("lote_x", linhas, {}, 10000.0, 5000.0)
+    assert resultado[0]["status"] == "APROVADO"
+    assert resultado[1]["status"] == "ERRO_CRITICO"
+    assert resultado[2]["status"] == "NAO_PROCESSADO"
