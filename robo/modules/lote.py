@@ -49,6 +49,9 @@ def validar_cnpj(cnpj: str) -> bool:
     d2 = calcular_digito(numeros[:12]+[d1], PESOS_2)
     return numeros[12] == d1 and numeros[13] == d2
 
+def formatar_cnpj(cnpj: str) -> str:
+    return f"{cnpj[:2]}.{cnpj[2:5]}.{cnpj[5:8]}/{cnpj[8:12]}-{cnpj[12:]}"
+
 def calcular_digito(digitos: list[int], pesos: list[int]) -> int:
     soma = 0
     for i in range(len(digitos)):
@@ -71,6 +74,21 @@ def decidir_status(valor: float | None, cnpj_ok: bool, categoria: str | None,
         return "AUDITORIA"
     return "APROVADO"
 
+def processar_lote(nome: str, linhas: list[dict],
+                   limite_alcada: float, limite_marketing: float) -> list[dict]:
+    resultado = []
+    i = -1
+    for i, linha in enumerate(linhas):
+        valor = normalizar_valor(linha["valor"])
+        cnpj_ok = validar_cnpj(linha["cnpj_fornecedor"])
+        status = decidir_status(valor, cnpj_ok, None, limite_alcada, limite_marketing)
+        resultado.append({"lote": nome, "id_pagamento": linha["id_pagamento"], "status": status})
+        if status == "ERRO_CRITICO":
+            break
+    for linha in linhas[i + 1:]:
+        resultado.append({"lote": nome, "id_pagamento": linha["id_pagamento"], "status": "NAO_PROCESSADO"})
+    return resultado
+
 if __name__ == "__main__":
     for t in ["1.250,00", "R$ 12.500,00", "830.40", "450,9", "", "abc"]:
         print(repr(t), "->", normalizar_valor(t))
@@ -86,4 +104,9 @@ if __name__ == "__main__":
     print(decidir_status(20000.0, True, None, 10000.0, 5000.0))
     print(decidir_status(6000.0, True, "Marketing", 10000.0, 5000.0))
     print(decidir_status(20000.0, True, None, 30000.0, 5000.0))
+    for nome in ["lote_01", "lote_02", "lote_03"]:
+        linhas = ler_lote(f"../dados/lotes/{nome}.csv")
+        for r in processar_lote(nome, linhas, 10000.0, 5000.0):
+            print(r["lote"], r["id_pagamento"], r["status"])
+    print(formatar_cnpj("11222333000181"))
     
