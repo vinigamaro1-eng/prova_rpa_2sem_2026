@@ -1,6 +1,9 @@
 import sys
 from config import settings
 from modules import lote
+from modules.logging_setup import configurar_log
+
+configurar_log()
 
 if len(sys.argv) > 1:
     comando = sys.argv[1]

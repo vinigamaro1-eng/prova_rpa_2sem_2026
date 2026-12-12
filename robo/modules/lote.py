@@ -1,9 +1,11 @@
 import csv
 from datetime import datetime
 import pandas as pd
+import logging
 
 PESOS_1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
 PESOS_2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+logger = logging.getLogger("robo")
 
 def ler_lote(caminho: str) -> list[dict]:
     with open(caminho, encoding="utf-8") as arquivo:
@@ -92,6 +94,12 @@ def processar_lote(nome: str, linhas: list[dict], categorias: dict[str, str],
         cnpj_ok = validar_cnpj(linha["cnpj_fornecedor"])
         categoria = categorias.get(so_digitos(linha["cnpj_fornecedor"]))
         status = decidir_status(valor, cnpj_ok, categoria, limite_alcada, limite_marketing)
+        if status == "ERRO_CRITICO":
+            logger.error("%s %s status=%s", nome, linha["id_pagamento"], status)
+        elif status in ("AUDITORIA", "REJEITADO_CADASTRO"):
+            logger.warning("%s %s status=%s", nome, linha["id_pagamento"], status)
+        else:
+            logger.info("%s %s status=%s", nome, linha["id_pagamento"], status)
         if status == "ERRO_CRITICO":
             cnpj_saida = ""
             valor_saida = ""
