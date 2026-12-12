@@ -1,5 +1,7 @@
 import csv
 from datetime import datetime
+import pandas as pd
+
 PESOS_1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
 PESOS_2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
 
@@ -81,14 +83,15 @@ def decidir_status(valor: float | None, cnpj_ok: bool, categoria: str | None,
         return "AUDITORIA"
     return "APROVADO"
 
-def processar_lote(nome: str, linhas: list[dict],
+def processar_lote(nome: str, linhas: list[dict], categorias: dict[str, str],
                    limite_alcada: float, limite_marketing: float) -> list[dict]:
     resultado = []
     i = -1
     for i, linha in enumerate(linhas):
         valor = normalizar_valor(linha["valor"])
         cnpj_ok = validar_cnpj(linha["cnpj_fornecedor"])
-        status = decidir_status(valor, cnpj_ok, None, limite_alcada, limite_marketing)
+        categoria = categorias.get(so_digitos(linha["cnpj_fornecedor"]))
+        status = decidir_status(valor, cnpj_ok, categoria, limite_alcada, limite_marketing)
         if status == "ERRO_CRITICO":
             cnpj_saida = ""
             valor_saida = ""
@@ -129,14 +132,24 @@ def gravar_resultado(linhas: list[dict], caminho: str) -> None:
         escritor.writeheader()
         escritor.writerows(linhas)
 
+def carregar_categorias(caminho: str) -> dict[str, str]:
+    tabela = pd.read_excel(caminho, dtype=str)
+    categorias = {}
+    for _, linha in tabela.iterrows():
+        chave = so_digitos(linha["documento"])
+        categorias[chave] = linha["categoria"]
+    return categorias
+
 def executar_lote(limite_alcada: float, limite_marketing: float) -> int:
     todas = []
+    categorias = carregar_categorias("../dados/fornecedores.xlsx")
     for nome in ["lote_01", "lote_02", "lote_03"]:
         linhas = ler_lote(f"../dados/lotes/{nome}.csv")
-        todas = todas + processar_lote(nome, linhas, limite_alcada, limite_marketing)
+        todas = todas + processar_lote(nome, linhas, categorias, limite_alcada, limite_marketing)
     gravar_resultado(todas, "saida/lote_resultado.csv")
     print(len(todas), "linhas gravadas")
     return 0
 
 if __name__ == "__main__":
+    print(carregar_categorias("../dados/fornecedores.xlsx"))
     executar_lote(10000.0, 5000.0)

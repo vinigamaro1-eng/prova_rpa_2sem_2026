@@ -27,5 +27,6 @@ if comando == "config":
             valor = "****"
         print(nome, valor, tipo)
 elif comando == "lote":
+    categorias = lote.carregar_categorias("../dados/fornecedores.xlsx")
     codigo = lote.executar_lote(settings.LIMITE_ALCADA, settings.LIMITE_MARKETING)
     sys.exit(codigo)
