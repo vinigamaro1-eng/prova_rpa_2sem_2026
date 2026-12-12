@@ -59,6 +59,18 @@ def calcular_digito(digitos: list[int], pesos: list[int]) -> int:
     else:
         return 11 - resto
 
+def decidir_status(valor: float | None, cnpj_ok: bool, categoria: str | None,
+                   limite_alcada: float, limite_marketing: float) -> str:
+    if valor is None or valor <= 0:
+        return "ERRO_CRITICO"
+    if not cnpj_ok:
+        return "REJEITADO_CADASTRO"
+    if valor > limite_alcada:
+        return "AUDITORIA"
+    if categoria == "Marketing" and valor > limite_marketing:
+        return "AUDITORIA"
+    return "APROVADO"
+
 if __name__ == "__main__":
     for t in ["1.250,00", "R$ 12.500,00", "830.40", "450,9", "", "abc"]:
         print(repr(t), "->", normalizar_valor(t))
@@ -68,4 +80,10 @@ if __name__ == "__main__":
         print(repr(c), "->", validar_cnpj(c))
     for c in ["11.222.333/0001-81", "22333444000181", "11222333000182", "123", "", "abc"]:
         print(repr(c), "->", validar_cnpj(c))
+    print(decidir_status(500.0, True, None, 10000.0, 5000.0))
+    print(decidir_status(None, True, None, 10000.0, 5000.0))
+    print(decidir_status(500.0, False, None, 10000.0, 5000.0))
+    print(decidir_status(20000.0, True, None, 10000.0, 5000.0))
+    print(decidir_status(6000.0, True, "Marketing", 10000.0, 5000.0))
+    print(decidir_status(20000.0, True, None, 30000.0, 5000.0))
     
