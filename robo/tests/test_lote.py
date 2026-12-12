@@ -43,3 +43,20 @@ def test_erro_critico_interrompe_lote():
     assert resultado[0]["status"] == "APROVADO"
     assert resultado[1]["status"] == "ERRO_CRITICO"
     assert resultado[2]["status"] == "NAO_PROCESSADO"
+
+def test_limite_alcada_configuravel():
+    linhas = [
+        {"id_pagamento": "PG-1", "cnpj_fornecedor": "11.222.333/0001-81", "valor": "3000,00", "vencimento": "05/12/2026"},
+    ]
+    normal = processar_lote("lote_x", linhas, {}, 10000.0, 5000.0)
+    baixo = processar_lote("lote_x", linhas, {}, 2000.0, 5000.0)
+    assert normal[0]["status"] == "APROVADO"
+    assert baixo[0]["status"] == "AUDITORIA"
+
+def test_marketing_usa_categoria():
+    linhas = [
+        {"id_pagamento": "PG-1", "cnpj_fornecedor": "11.222.333/0001-81", "valor": "6000,00", "vencimento": "05/12/2026"},
+    ]
+    categorias = {"11222333000181": "Marketing"}
+    resultado = processar_lote("lote_x", linhas, categorias, 10000.0, 5000.0)
+    assert resultado[0]["status"] == "AUDITORIA"
