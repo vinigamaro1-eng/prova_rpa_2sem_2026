@@ -35,6 +35,13 @@ def normalizar_data(texto: str) -> str | None:
     except ValueError:
         return None
 
+def so_digitos(texto: str) -> str:
+    resultado = ""
+    for c in texto:
+        if c.isdigit():
+            resultado += c
+    return resultado
+
 def validar_cnpj(cnpj: str) -> bool:
     so_numero = ""
     cnpj = cnpj.strip()
@@ -109,4 +116,5 @@ if __name__ == "__main__":
         for r in processar_lote(nome, linhas, 10000.0, 5000.0):
             print(r["lote"], r["id_pagamento"], r["status"])
     print(formatar_cnpj("11222333000181"))
+    print(so_digitos("11.222.333/0001-81"))
     
