@@ -5,12 +5,8 @@ from modules.logging_setup import configurar_log
 
 configurar_log()
 
-if len(sys.argv) > 1:
-    comando = sys.argv[1]
-else:
-    comando = ""
 
-if comando == "config":
+def mostrar_config():
     configs = {
     "BOT_NAME": settings.BOT_NAME,
     "MAX_RETRIES": settings.MAX_RETRIES,
@@ -23,13 +19,25 @@ if comando == "config":
     "ERP_TOKEN": settings.ERP_TOKEN,
     }
     segredos = ["PORTAL_USUARIO", "PORTAL_SENHA", "ERP_TOKEN"]
-
     for nome, valor in configs.items():
         tipo = type(valor)
         if nome in segredos:
             valor = "****"
         print(nome, valor, tipo)
+
+
+def rodar_lote() -> int:
+    return lote.executar_lote(settings.LIMITE_ALCADA, settings.LIMITE_MARKETING)
+
+
+if len(sys.argv) > 1:
+    comando = sys.argv[1]
+else:
+    comando = ""
+
+if comando == "config":
+    mostrar_config()
 elif comando == "lote":
-    categorias = lote.carregar_categorias("../dados/fornecedores.xlsx")
-    codigo = lote.executar_lote(settings.LIMITE_ALCADA, settings.LIMITE_MARKETING)
-    sys.exit(codigo)
+    sys.exit(rodar_lote())
+else:
+    print("Comando desconhecido")
