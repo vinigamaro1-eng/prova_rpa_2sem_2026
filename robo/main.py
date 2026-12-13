@@ -4,9 +4,12 @@ from modules import lote
 from modules.logging_setup import configurar_log
 from modules import erp_desktop
 import time
+from modules import catalogo
 
 configurar_log()
 
+def rodar_catalogo() -> int:
+    return catalogo.executar_catalogo()
 
 def mostrar_config():
     configs = {
@@ -34,7 +37,9 @@ def rodar_lote() -> int:
 def rodar_erp() -> int:
     print("Clique no campo ID do ERP. Comecando em 5 segundos...")
     time.sleep(5)
-    return erp_desktop.lancar_aprovados("saida/lote_resultado.csv")
+    lancados = erp_desktop.lancar_aprovados("saida/lote_resultado.csv")
+    print(lancados, "pagamentos lancados")
+    return 0 if lancados > 0 else 1
 
 def menu():
     while True:
@@ -66,7 +71,10 @@ elif comando == "lote":
     sys.exit(rodar_lote())
 elif comando == "desktop":
     sys.exit(rodar_erp())
+elif comando == "catalogo":
+    sys.exit(rodar_catalogo())
 elif comando == "":
     menu()
 else:
     print("Comando desconhecido")
+    sys.exit(1)
