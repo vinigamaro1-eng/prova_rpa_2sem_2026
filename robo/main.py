@@ -64,7 +64,7 @@ if comando == "config":
     mostrar_config()
 elif comando == "lote":
     sys.exit(rodar_lote())
-elif comando == "erp":
+elif comando == "desktop":
     sys.exit(rodar_erp())
 elif comando == "":
     menu()
