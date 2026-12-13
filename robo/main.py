@@ -2,6 +2,8 @@ import sys
 from config import settings
 from modules import lote
 from modules.logging_setup import configurar_log
+from modules import erp_desktop
+import time
 
 configurar_log()
 
@@ -29,17 +31,25 @@ def mostrar_config():
 def rodar_lote() -> int:
     return lote.executar_lote(settings.LIMITE_ALCADA, settings.LIMITE_MARKETING)
 
+def rodar_erp() -> int:
+    print("Clique no campo ID do ERP. Comecando em 5 segundos...")
+    time.sleep(5)
+    return erp_desktop.lancar_aprovados("saida/lote_resultado.csv")
+
 def menu():
     while True:
         print()
         print("1 - Exibir configuracao")
         print("2 - Processar lotes")
+        print("3 - Lançar aprovados no ERP")
         print("0 - Sair")
         opcao = input("Escolha: ")
         if opcao == "1":
             mostrar_config()
         elif opcao == "2":
             rodar_lote()
+        elif opcao == "3":
+            rodar_erp()
         elif opcao == "0":
             break
         else:
@@ -54,6 +64,8 @@ if comando == "config":
     mostrar_config()
 elif comando == "lote":
     sys.exit(rodar_lote())
+elif comando == "erp":
+    sys.exit(rodar_erp())
 elif comando == "":
     menu()
 else:
