@@ -2,6 +2,9 @@ import re
 import logging
 import pdfplumber
 import pandas as pd
+import os
+import requests
+from datetime import datetime
 
 logger = logging.getLogger("robo")
 
@@ -83,3 +86,70 @@ def carregar_fornecedores(caminho: str = "../dados/fornecedores.xlsx") -> dict:
             "moeda": linha["moeda"],
         }
     return fornecedores
+
+BASE_URL = os.getenv("BASE_URL", "http://localhost:8000")
+
+def obter_cotacao(moeda: str) -> float:
+    if moeda == "BRL":
+        return 1.0
+    timeout = float(os.getenv("TIMEOUT_SEGUNDOS", "10"))
+    resposta = requests.get(f"{BASE_URL}/api/cotacao/{moeda}-BRL", timeout=timeout)
+    resposta.raise_for_status()
+    dados = resposta.json()
+    return float(dados[f"{moeda}BRL"]["bid"])
+
+def processar_pdf(caminho: str, fornecedores: dict) -> tuple[dict | None, list[dict]]:
+    arquivo = os.path.basename(caminho)
+    texto = ler_texto_pdf(caminho)
+    if texto is None:
+        return None, [{"arquivo": arquivo, "motivo": "ARQUIVO_ILEGIVEL"}]
+
+    dados, ausentes = extrair_fatura(texto)
+    pendencias = [{"arquivo": arquivo, "motivo": f"CAMPO_AUSENTE:{campo}"} for campo in ausentes]
+
+    fornecedor = fornecedores.get(dados["documento"])
+    if dados["documento"] is not None and fornecedor is None:
+        pendencias.append({"arquivo": arquivo, "motivo": "FORNECEDOR_NAO_CADASTRADO"})
+    if pendencias:
+        return None, pendencias
+
+    moeda = fornecedor["moeda"]
+    cotacao = obter_cotacao(moeda)
+    linha = {
+        "arquivo": arquivo,
+        "numero": dados["numero"],
+        "documento": dados["documento"],
+        "razao_social": fornecedor["razao_social"],
+        "categoria": fornecedor["categoria"],
+        "emissao": dados["emissao"],
+        "vencimento": dados["vencimento"],
+        "moeda": moeda,
+        "valor_original": dados["valor_original"],
+        "cotacao": cotacao,
+        "valor_brl": round(dados["valor_original"] * cotacao, 2),
+        "email_contato": dados["email_contato"],
+    }
+    return linha, []
+
+def detectar_anomalias(linhas: list[dict], limite_alcada: float) -> list[dict]:
+    contagem = {}
+    for linha in linhas:
+        contagem[linha["numero"]] = contagem.get(linha["numero"], 0) + 1
+
+    anomalias = []
+    for linha in linhas:
+        arquivo = linha["arquivo"]
+        if contagem[linha["numero"]] > 1:
+            anomalias.append({"arquivo": arquivo, "tipo": "NUMERO_DUPLICADO", "detalhe": linha["numero"]})
+
+        emissao = datetime.strptime(linha["emissao"], "%d/%m/%Y")
+        vencimento = datetime.strptime(linha["vencimento"], "%d/%m/%Y")
+        if vencimento < emissao:
+            anomalias.append({"arquivo": arquivo, "tipo": "VENCIMENTO_ANTES_EMISSAO",
+                              "detalhe": f"{linha['emissao']} -> {linha['vencimento']}"})
+
+        if linha["valor_brl"] > limite_alcada:
+            anomalias.append({"arquivo": arquivo, "tipo": "VALOR_ACIMA_ALCADA",
+                              "detalhe": f"{linha['valor_brl']:.2f}"})
+
+    return sorted(anomalias, key=lambda a: (a["arquivo"], a["tipo"]))
