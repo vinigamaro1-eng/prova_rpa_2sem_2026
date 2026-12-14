@@ -5,6 +5,7 @@ import pandas as pd
 import os
 import requests
 from datetime import datetime
+import glob
 
 logger = logging.getLogger("robo")
 
@@ -153,3 +154,40 @@ def detectar_anomalias(linhas: list[dict], limite_alcada: float) -> list[dict]:
                               "detalhe": f"{linha['valor_brl']:.2f}"})
 
     return sorted(anomalias, key=lambda a: (a["arquivo"], a["tipo"]))
+
+COLUNAS_FATURAS = ["arquivo", "numero", "documento", "razao_social", "categoria", "emissao",
+                   "vencimento", "moeda", "valor_original", "cotacao", "valor_brl", "email_contato"]
+
+def executar_faturas(limite_alcada: float, pasta: str = "../dados/faturas",
+                     saida: str = "saida/relatorio_faturas.xlsx") -> int:
+    fornecedores = carregar_fornecedores()
+    linhas, pendencias = [], []
+    for caminho in sorted(glob.glob(f"{pasta}/*.pdf")):
+        try:
+            linha, pend = processar_pdf(caminho, fornecedores)
+        except requests.RequestException as erro:
+            logger.error("Falha na cotacao para %s: %s", caminho, erro)
+            continue
+        if linha:
+            linhas.append(linha)
+        pendencias.extend(pend)
+
+    df_faturas = pd.DataFrame(linhas, columns=COLUNAS_FATURAS).sort_values("numero")
+    df_pend = pd.DataFrame(pendencias, columns=["arquivo", "motivo"]).sort_values("arquivo")
+    df_resumo = (df_faturas.groupby("razao_social")
+                 .agg(qtd_faturas=("numero", "count"), total_brl=("valor_brl", "sum"))
+                 .reset_index()
+                 .sort_values("total_brl", ascending=False))
+    df_resumo["total_brl"] = df_resumo["total_brl"].round(2)
+    df_anom = pd.DataFrame(detectar_anomalias(linhas, limite_alcada),
+                           columns=["arquivo", "tipo", "detalhe"])
+
+    os.makedirs("saida", exist_ok=True)
+    with pd.ExcelWriter(saida) as writer:
+        df_faturas.to_excel(writer, sheet_name="faturas", index=False)
+        df_pend.to_excel(writer, sheet_name="pendencias", index=False)
+        df_resumo.to_excel(writer, sheet_name="resumo_fornecedor", index=False)
+        df_anom.to_excel(writer, sheet_name="anomalias", index=False)
+
+    print(len(linhas), "faturas,", len(pendencias), "pendencias")
+    return 0

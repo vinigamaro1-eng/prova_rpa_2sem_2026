@@ -5,11 +5,15 @@ from modules.logging_setup import configurar_log
 from modules import erp_desktop
 import time
 from modules import catalogo
+from modules import faturas
 
 configurar_log()
 
 def rodar_catalogo() -> int:
     return catalogo.executar_catalogo()
+
+def rodar_faturas() -> int:
+    return faturas.executar_faturas(settings.LIMITE_ALCADA)
 
 def mostrar_config():
     configs = {
@@ -71,6 +75,8 @@ elif comando == "lote":
     sys.exit(rodar_lote())
 elif comando == "desktop":
     sys.exit(rodar_erp())
+elif comando == "faturas":
+    sys.exit(rodar_faturas())
 elif comando == "catalogo":
     sys.exit(rodar_catalogo())
 elif comando == "":
