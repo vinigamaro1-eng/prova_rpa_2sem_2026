@@ -6,8 +6,12 @@ from modules import erp_desktop
 import time
 from modules import catalogo
 from modules import faturas
+from modules import erp_api
 
 configurar_log()
+
+def rodar_api() -> int:
+    return erp_api.executar_erp(settings.ERP_TOKEN, settings.MAX_RETRIES)
 
 def rodar_catalogo() -> int:
     return catalogo.executar_catalogo()
@@ -77,6 +81,8 @@ elif comando == "desktop":
     sys.exit(rodar_erp())
 elif comando == "faturas":
     sys.exit(rodar_faturas())
+elif comando == "erp":
+    sys.exit(rodar_api())
 elif comando == "catalogo":
     sys.exit(rodar_catalogo())
 elif comando == "":

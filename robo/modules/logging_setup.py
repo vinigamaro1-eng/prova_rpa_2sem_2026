@@ -5,6 +5,8 @@ from logging.handlers import RotatingFileHandler
 def configurar_log() -> logging.Logger:
     os.makedirs("saida/logs", exist_ok=True)
     logger = logging.getLogger("robo")
+    if logger.handlers:
+        return logger
     logger.setLevel(logging.INFO)
     handler = RotatingFileHandler(
         "saida/logs/robo.log",
@@ -12,7 +14,10 @@ def configurar_log() -> logging.Logger:
         backupCount=3,
         encoding="utf-8",
     )
-    formato = logging.Formatter("%(asctime)s %(levelname)s %(message)s")
+    formato = logging.Formatter("%(asctime)s %(levelname)s [%(threadName)s] %(message)s")
     handler.setFormatter(formato)
     logger.addHandler(handler)
+    console = logging.StreamHandler()
+    console.setFormatter(formato)
+    logger.addHandler(console)
     return logger
