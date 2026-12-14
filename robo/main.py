@@ -7,6 +7,7 @@ import time
 from modules import catalogo
 from modules import faturas
 from modules import erp_api
+from modules import email_resumo
 
 configurar_log()
 
@@ -15,6 +16,9 @@ def rodar_api() -> int:
 
 def rodar_catalogo() -> int:
     return catalogo.executar_catalogo()
+
+def rodar_email() -> int:
+    return email_resumo.enviar_resumo()
 
 def rodar_faturas() -> int:
     return faturas.executar_faturas(settings.LIMITE_ALCADA)
@@ -79,6 +83,8 @@ elif comando == "lote":
     sys.exit(rodar_lote())
 elif comando == "desktop":
     sys.exit(rodar_erp())
+elif comando == "email":
+    sys.exit(rodar_email())
 elif comando == "faturas":
     sys.exit(rodar_faturas())
 elif comando == "erp":
