@@ -9,6 +9,7 @@ from modules import faturas
 from modules import erp_api
 from modules import email_resumo
 from modules import portal
+import logging
 
 configurar_log()
 
@@ -51,6 +52,26 @@ def mostrar_config():
 def rodar_lote() -> int:
     return lote.executar_lote(settings.LIMITE_ALCADA, settings.LIMITE_MARKETING)
 
+def rodar_tudo() -> int:
+    etapas = [
+        ("lote", rodar_lote),
+        ("catalogo", rodar_catalogo),
+        ("faturas", rodar_faturas),
+        ("erp", rodar_api),
+        ("portal", rodar_portal),
+        ("email", rodar_email),
+    ]
+    falhas = 0
+    for nome, funcao in etapas:
+        try:
+            codigo = funcao()
+        except Exception as erro:
+            logging.getLogger("robo").error("etapa %s falhou: %s", nome, type(erro).__name__)
+            codigo = 1
+        if codigo != 0:
+            falhas += 1
+    return 1 if falhas else 0
+
 def rodar_erp() -> int:
     print("Clique no campo ID do ERP. Comecando em 5 segundos...")
     time.sleep(5)
@@ -90,6 +111,8 @@ elif comando == "desktop":
     sys.exit(rodar_erp())
 elif comando == "email":
     sys.exit(rodar_email())
+elif comando == "tudo":
+    sys.exit(rodar_tudo())
 elif comando == "portal":
     sys.exit(rodar_portal())
 elif comando == "faturas":
