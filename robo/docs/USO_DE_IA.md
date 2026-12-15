@@ -17,7 +17,7 @@ Usei o Claude como uma espécie de professor durante o desenvolvimento do projet
 | Cotações em paralelo | Perguntei como funcionava o `asyncio` para fazer as cotações ao mesmo tempo. | `robo/modules/faturas.py` | Usei a explicação para entender como funcionava esse processo. |
 | Controle de estado | Pedi para explicar como funcionava o controle de estado e a idempotência no ERP. | `robo/modules/estado.py` e `robo/modules/erp_api.py` | Usei as explicações para entender como evitar que uma operação fosse feita mais de uma vez. |
 | Limpeza de estado | Perguntei como funcionava a opção `--limpar-estado`. | `robo/main.py` | Entendi para que servia essa opção e como ela era usada. |
-| Permissões | Pedi ajuda para entender um erro de permissão relacionado ao `osascript`. | `robo/modules/erp_desktop.py` | A IA explicou o possível motivo do erro. Ainda falta testar o funcionamento no desktop com a permissão corrigida. |
+| Permissões | Pedi ajuda para entender um erro de permissão relacionado ao `osascript`. | `robo/modules/erp_desktop.py` | A IA explicou o possível motivo do erro. o bloqueio de Acessibilidade foi resolvido com a permissão no Terminal/VS Code e reinício do Mac, e o desktop lançou 7 pagamentos. |
 
 ## 4. O que eu mesmo fiz
 

@@ -26,6 +26,7 @@ O robô lê o CSV de pagamentos do lote, classifica o status de cada um, baixa o
 
 Todos rodam dentro de `robo/`, como `python main.py <comando>`:
 
+
 - `config` — mostra a configuração atual, com usuário, senha e token mascarados (`****`).
 - `lote` — classifica os pagamentos do CSV do lote.
 - `desktop` — lança na tela do ERP com `pyautogui`.
@@ -34,7 +35,7 @@ Todos rodam dentro de `robo/`, como `python main.py <comando>`:
 - `erp` — lança as faturas pela API.
 - `portal` — aprova no portal.
 - `email` — envia o e-mail de resumo.
-- `tudo` — roda o fluxo inteiro na ordem; aceita `--limpar-estado`.
+- `tudo` — roda o fluxo inteiro na ordem; aceita `--limpar-estado`,o tudo não inclui o desktop, que roda separado com o ERP aberto
 
 ## Decisões técnicas
 
@@ -55,4 +56,4 @@ Todos rodam dentro de `robo/`, como `python main.py <comando>`:
 - O `--reset` do servidor não zera o `estado.json`: ele continua cheio e o robô pula os lançamentos, então pra rodar um lote novo do zero é preciso passar `--limpar-estado` no `tudo`.
 - O `portal` não guarda estado nenhum: se a execução cair no meio das aprovações, ele recomeça do zero e reaprova o que já estava aprovado.
 - O `erp_desktop` só roda com o ERP aberto e com a permissão de Acessibilidade concedida; sem isso o `pyautogui` não digita nada.
-- O status `FALHA` é um extra que criei no `erp_api`: os status previstos pro ERP são `LANCADO` e `JA_LANCADO`, e no `lote` são `APROVADO` e `AUDITORIA`.
+- O FALHA aparece no erp_api e no portal, e não faz parte dos status previstos.
