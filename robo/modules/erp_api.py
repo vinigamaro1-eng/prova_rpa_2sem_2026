@@ -6,8 +6,10 @@ import queue
 import threading
 import csv 
 import pandas as pd
+from modules.estado import carregar_estado, salvar_estado
 
 logger = logging.getLogger("robo")
+trava = threading.Lock()
 
 BASE_URL = os.getenv("BASE_URL", "http://localhost:8000")
 
@@ -45,7 +47,7 @@ def lancar_com_retry(linha: dict, token: str, max_tentativas: int,
         time.sleep(espera_base * 2 ** (tentativas - 1))
     return "FALHA", "", tentativas
 
-def trabalhador(fila: queue.Queue, resultados: list, token: str, max_tentativas: int) -> None:
+def trabalhador(fila: queue.Queue, resultados: list, token: str, max_tentativas: int, estado:dict) -> None:
     while True:
         linha = fila.get()
         if linha is None:
@@ -55,6 +57,10 @@ def trabalhador(fila: queue.Queue, resultados: list, token: str, max_tentativas:
             status, id_erp, tentativas = lancar_com_retry(linha, token, max_tentativas)
             resultados.append({"numero": linha["numero"], "status": status,
                                "id_erp": id_erp, "tentativas": tentativas})
+            if status in ("LANCADO", "JA_LANCADO"):
+                with trava:
+                    estado["erp"][linha["numero"]] = id_erp
+                    salvar_estado(estado)
         finally:
             fila.task_done()
 
@@ -64,13 +70,19 @@ def executar_erp(token: str, max_tentativas: int, caminho_relatorio: str = "said
                            dtype={"documento": str}).to_dict("records")
     fila = queue.Queue()
     resultados = []
+    estado = carregar_estado()
+    ja_lancados = estado.setdefault("erp", {})
     for linha in linhas:
-        fila.put(linha)
+        if linha["numero"] in ja_lancados:
+            resultados.append({"numero": linha["numero"], "status": "JA_LANCADO",
+                           "id_erp": ja_lancados[linha["numero"]], "tentativas": 0})
+        else:
+            fila.put(linha)
 
     threads = []
     for i in range(n_threads):
         t = threading.Thread(target=trabalhador, name=f"worker-{i + 1}",
-                             args=(fila, resultados, token, max_tentativas))
+                             args=(fila, resultados, token, max_tentativas, estado))
         t.start()
         threads.append(t)
 
