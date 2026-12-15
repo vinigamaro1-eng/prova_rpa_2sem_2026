@@ -8,6 +8,7 @@ from modules import catalogo
 from modules import faturas
 from modules import erp_api
 from modules import email_resumo
+from modules import portal
 
 configurar_log()
 
@@ -22,6 +23,10 @@ def rodar_email() -> int:
 
 def rodar_faturas() -> int:
     return faturas.executar_faturas(settings.LIMITE_ALCADA)
+
+def rodar_portal() -> int:
+    return portal.executar_portal(settings.PORTAL_USUARIO, settings.PORTAL_SENHA,
+                                  settings.LIMITE_ALCADA, settings.TIMEOUT_SEGUNDOS)
 
 def mostrar_config():
     configs = {
@@ -85,6 +90,8 @@ elif comando == "desktop":
     sys.exit(rodar_erp())
 elif comando == "email":
     sys.exit(rodar_email())
+elif comando == "portal":
+    sys.exit(rodar_portal())
 elif comando == "faturas":
     sys.exit(rodar_faturas())
 elif comando == "erp":
