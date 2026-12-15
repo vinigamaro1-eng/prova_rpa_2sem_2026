@@ -10,6 +10,7 @@ from modules import erp_api
 from modules import email_resumo
 from modules import portal
 import logging
+from modules.estado import limpar_estado
 
 configurar_log()
 
@@ -121,6 +122,8 @@ elif comando == "desktop":
 elif comando == "email":
     sys.exit(rodar_email())
 elif comando == "tudo":
+    if "--limpar-estado" in sys.argv:
+        limpar_estado()
     sys.exit(rodar_tudo())
 elif comando == "portal":
     sys.exit(rodar_portal())
