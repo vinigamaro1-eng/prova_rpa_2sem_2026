@@ -6,6 +6,8 @@ import os
 import requests
 from datetime import datetime
 import glob
+import asyncio
+import time
 
 logger = logging.getLogger("robo")
 
@@ -99,7 +101,16 @@ def obter_cotacao(moeda: str) -> float:
     dados = resposta.json()
     return float(dados[f"{moeda}BRL"]["bid"])
 
-def processar_pdf(caminho: str, fornecedores: dict) -> tuple[dict | None, list[dict]]:
+
+
+async def buscar_cotacoes() -> dict:
+    moedas = ["USD", "EUR"]
+    resultados = await asyncio.gather(
+        *[asyncio.to_thread(obter_cotacao, moeda) for moeda in moedas]
+    )
+    return dict(zip(moedas, resultados))
+
+def processar_pdf(caminho: str, fornecedores: dict,cotacoes: dict) -> tuple[dict | None, list[dict]]:
     arquivo = os.path.basename(caminho)
     texto = ler_texto_pdf(caminho)
     if texto is None:
@@ -115,7 +126,7 @@ def processar_pdf(caminho: str, fornecedores: dict) -> tuple[dict | None, list[d
         return None, pendencias
 
     moeda = fornecedor["moeda"]
-    cotacao = obter_cotacao(moeda)
+    cotacao = cotacoes[moeda]
     linha = {
         "arquivo": arquivo,
         "numero": dados["numero"],
@@ -162,9 +173,17 @@ def executar_faturas(limite_alcada: float, pasta: str = "../dados/faturas",
                      saida: str = "saida/relatorio_faturas.xlsx") -> int:
     fornecedores = carregar_fornecedores()
     linhas, pendencias = [], []
+    inicio = time.perf_counter()
+    try:
+        cotacoes = asyncio.run(buscar_cotacoes())
+    except requests.RequestException as erro:
+        logger.error("Falha ao buscar cotacoes: %s", erro)
+        return 1
+    logger.info("Cotacoes buscadas em %.2f s", time.perf_counter() - inicio)
+    cotacoes["BRL"] = 1.0
     for caminho in sorted(glob.glob(f"{pasta}/*.pdf")):
         try:
-            linha, pend = processar_pdf(caminho, fornecedores)
+            linha, pend = processar_pdf(caminho, fornecedores, cotacoes)
         except requests.RequestException as erro:
             logger.error("Falha na cotacao para %s: %s", caminho, erro)
             continue
