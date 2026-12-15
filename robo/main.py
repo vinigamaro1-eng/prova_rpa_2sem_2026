@@ -80,21 +80,30 @@ def rodar_erp() -> int:
     return 0 if lancados > 0 else 1
 
 def menu():
+    opcoes = {
+        "1": ("Exibir configuracao", mostrar_config),
+        "2": ("Processar lotes", rodar_lote),
+        "3": ("Lançar aprovados no ERP (desktop)", rodar_erp),
+        "4": ("Gerar catalogo", rodar_catalogo),
+        "5": ("Processar faturas", rodar_faturas),
+        "6": ("Lancar no ERP via API", rodar_api),
+        "7": ("Aprovar no portal", rodar_portal),
+        "8": ("Enviar e-mail de resumo", rodar_email),
+        "9": ("Executar tudo", rodar_tudo),
+    }
     while True:
         print()
-        print("1 - Exibir configuracao")
-        print("2 - Processar lotes")
-        print("3 - Lançar aprovados no ERP")
+        for numero, (nome, funcao) in opcoes.items():
+            print(f"{numero} - {nome}")
         print("0 - Sair")
-        opcao = input("Escolha: ")
-        if opcao == "1":
-            mostrar_config()
-        elif opcao == "2":
-            rodar_lote()
-        elif opcao == "3":
-            rodar_erp()
-        elif opcao == "0":
+        opcao = input("Escolha: ").strip()
+        if opcao == "0":
             break
+        if opcao in opcoes:
+            try:
+                opcoes[opcao][1]()          
+            except Exception as e:
+                print(f"Erro: {e}")
         else:
             print("Opcao invalida")
 
