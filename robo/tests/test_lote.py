@@ -1,7 +1,4 @@
-from modules.lote import validar_cnpj, normalizar_valor
-from modules.lote import validar_cnpj, normalizar_valor
-from modules.lote import decidir_status
-from modules.lote import processar_lote
+from modules.lote import validar_cnpj, normalizar_valor, normalizar_data, decidir_status, processar_lote
 
 def test_cnpj_valido():
     assert validar_cnpj("11.222.333/0001-81") is True
@@ -60,3 +57,23 @@ def test_marketing_usa_categoria():
     categorias = {"11222333000181": "Marketing"}
     resultado = processar_lote("lote_x", linhas, categorias, 10000.0, 5000.0)
     assert resultado[0]["status"] == "AUDITORIA"
+
+def test_data_formato_brasileiro():
+    assert normalizar_data("05/12/2026") == "05/12/2026"
+
+
+def test_data_formato_iso_vira_brasileiro():
+    assert normalizar_data("2026-12-05") == "05/12/2026"
+
+
+def test_data_com_espacos_nas_pontas():
+    assert normalizar_data("  05/12/2026  ") == "05/12/2026"
+
+
+def test_data_impossivel_devolve_none():
+    # dica: um dia que não existe naquele mês
+    assert normalizar_data("32/13/2026") is None
+
+
+def test_texto_que_nao_e_data_devolve_none():
+    assert normalizar_data("") is None
